@@ -210,14 +210,16 @@ impl TimeExt for noodles_util::alignment::io::reader::Reader<Box<dyn BufRead>> {
                 noodles_sam::alignment::record::data::field::Value::String(s) => s.to_string(),
                 _ => return Err(IOError::MissingTime(i as u64)),
             };
-            let start_time = ontime::parse_rfc3339_as_utc(&start_time)
-                .ok_or(IOError::MissingTime(i as u64))?;
+            let start_time =
+                ontime::parse_rfc3339_as_utc(&start_time).ok_or(IOError::MissingTime(i as u64))?;
 
             // Count bases from primary records only; secondary and supplementary
             // alignments of the same read would otherwise inflate the yield.
-            let flags = record.flags().map_err(|source| IOError::ParseAlignmentError {
-                source: anyhow::Error::from(source),
-            })?;
+            let flags = record
+                .flags()
+                .map_err(|source| IOError::ParseAlignmentError {
+                    source: anyhow::Error::from(source),
+                })?;
             let nb_bases = if flags.is_secondary() || flags.is_supplementary() {
                 0
             } else {

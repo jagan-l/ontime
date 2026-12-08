@@ -297,15 +297,26 @@ mod tests {
         // without UTC normalisation these would land ~5.5h apart
         let first = parse_rfc3339_as_utc("2026-11-11T11:05:00+00:00").unwrap();
         let pairs = vec![
-            (parse_rfc3339_as_utc("2026-11-11T11:05:00+00:00").unwrap(), 100),
-            (parse_rfc3339_as_utc("2026-11-11T16:35:00+05:30").unwrap(), 200), // == 11:05:00 UTC
+            (
+                parse_rfc3339_as_utc("2026-11-11T11:05:00+00:00").unwrap(),
+                100,
+            ),
+            (
+                parse_rfc3339_as_utc("2026-11-11T16:35:00+05:30").unwrap(),
+                200,
+            ), // == 11:05:00 UTC
         ];
         let rows = hourly_summary(&pairs, &first);
         // both reads fall in hour 1; no empty hours are manufactured
         assert_eq!(rows.len(), 1);
         assert_eq!(
             rows[0],
-            HourRow { hour: 1, reads: 2, bases: 300, cumulative_bases: 300 }
+            HourRow {
+                hour: 1,
+                reads: 2,
+                bases: 300,
+                cumulative_bases: 300
+            }
         );
     }
 
@@ -320,27 +331,51 @@ mod tests {
         let first = PrimitiveDateTime::new(date!(2022 - 12 - 12), time!(12:00:00));
         let pairs = vec![
             // hour 1 (0-1h): two reads
-            (PrimitiveDateTime::new(date!(2022 - 12 - 12), time!(12:30:00)), 100),
-            (PrimitiveDateTime::new(date!(2022 - 12 - 12), time!(12:45:00)), 50),
+            (
+                PrimitiveDateTime::new(date!(2022 - 12 - 12), time!(12:30:00)),
+                100,
+            ),
+            (
+                PrimitiveDateTime::new(date!(2022 - 12 - 12), time!(12:45:00)),
+                50,
+            ),
             // nothing in hour 2 (1-2h)
             // hour 3 (2-3h): one read
-            (PrimitiveDateTime::new(date!(2022 - 12 - 12), time!(14:10:00)), 200),
+            (
+                PrimitiveDateTime::new(date!(2022 - 12 - 12), time!(14:10:00)),
+                200,
+            ),
         ];
         let rows = hourly_summary(&pairs, &first);
 
         assert_eq!(rows.len(), 3);
         assert_eq!(
             rows[0],
-            HourRow { hour: 1, reads: 2, bases: 150, cumulative_bases: 150 }
+            HourRow {
+                hour: 1,
+                reads: 2,
+                bases: 150,
+                cumulative_bases: 150
+            }
         );
         // empty hour is emitted so the cumulative column is contiguous
         assert_eq!(
             rows[1],
-            HourRow { hour: 2, reads: 0, bases: 0, cumulative_bases: 150 }
+            HourRow {
+                hour: 2,
+                reads: 0,
+                bases: 0,
+                cumulative_bases: 150
+            }
         );
         assert_eq!(
             rows[2],
-            HourRow { hour: 3, reads: 1, bases: 200, cumulative_bases: 350 }
+            HourRow {
+                hour: 3,
+                reads: 1,
+                bases: 200,
+                cumulative_bases: 350
+            }
         );
     }
 }
